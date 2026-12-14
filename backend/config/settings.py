@@ -10,13 +10,21 @@ SECRET_KEY = os.environ.get(
     "dev-only-weather-truck-routing-secret-key-change-in-prod",
 )
 
-DEBUG = os.environ.get("DJANGO_DEBUG", "true").lower() in {"1", "true", "yes"}
+DEBUG = os.environ.get(
+    "DJANGO_DEBUG",
+    "false" if os.environ.get("RENDER") else "true",
+).lower() in {"1", "true", "yes"}
 
 ALLOWED_HOSTS = [
     host.strip()
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,*").split(",")
     if host.strip()
 ]
+_render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if _render_host and _render_host not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(_render_host)
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.contenttypes",

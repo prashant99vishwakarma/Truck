@@ -103,6 +103,18 @@ cd ../backend && python manage.py collectstatic --noinput
 gunicorn config.wsgi:application --bind 0.0.0.0:8000
 ```
 
+### Deploy Full Stack on Render
+
+This repository includes [render.yaml](render.yaml) and [build.sh](build.sh) for single-service deployment (Django serving the built React bundle via WhiteNoise):
+
+1. Push the repository to GitHub.
+2. In the Render dashboard, click **New + → Blueprint** (or **Web Service**), connect your GitHub repository, and deploy.
+   - If creating a Web Service manually instead of Blueprint:
+     - **Runtime**: Python 3
+     - **Build Command**: `bash build.sh`
+     - **Start Command**: `cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`
+     - **Environment Variables**: `DJANGO_DEBUG=false`, `PYTHON_VERSION=3.12.8`, and `DJANGO_SECRET_KEY` (generated)
+
 ---
 
 ## Running Tests
